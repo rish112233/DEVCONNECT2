@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Dashboard</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+<div class="container">
+
+<div class="topbar">
+  <h1>Dashboard</h1>
+  <a href="/auth/logout">Logout</a>
+</div>
+
+<div class="card">
+  <h2>Create Post</h2>
+
+  <form action="/posts/create" method="POST">
+    <input type="text" name="title" placeholder="Post Title" required>
+    <textarea name="content" placeholder="Write Content" required></textarea>
+    <button type="submit">Create Post</button>
+  </form>
+</div>
+
+<div class="posts-section card">
+  <div class="posts-header">
+    <h2>All Posts</h2>
+    <button id="togglePostsBtn" type="button" class="toggle-btn">Show Posts</button>
+  </div>
+
+  <div id="postsPanel" class="posts-panel">
+    <% posts.forEach(post => { %>
+    <div class="card post-card">
+      <h3><%= post.title %></h3>
+      <p><%= post.content %></p>
+      <small>By <%= post.author.name %></small>
+
+      <% if(post.author._id.toString() === userId) { %>
+      <div class="post-actions">
+        <a href="/posts/edit/<%= post._id %>">Edit</a>
+
+        <form action="/posts/delete/<%= post._id %>" method="POST">
+          <button class="small-btn" type="submit">Delete</button>
+        </form>
+      </div>
+      <% } %>
+    </div>
+    <% }) %>
+  </div>
+</div>
+
+</div>
+
+<script>
+const postsPanel = document.getElementById("postsPanel");
+const togglePostsBtn = document.getElementById("togglePostsBtn");
+let postsOpen = false;
+
+const setPostsState = (isOpen) => {
+  postsOpen = isOpen;
+  postsPanel.classList.toggle("open", postsOpen);
+  togglePostsBtn.textContent = postsOpen ? "Hide Posts" : "Show Posts";
+};
+
+togglePostsBtn.addEventListener("click", () => {
+  setPostsState(!postsOpen);
+});
+
+history.pushState(null,null,location.href);
+window.onpopstate=function(){
+ history.pushState(null,null,location.href);
+ location.href="/dashboard";
+};
+</script>
+
+</body>
+</html>
